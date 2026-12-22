@@ -1,6 +1,6 @@
 name = "EoM"
 uuid = "25d7ee20-f19a-11e8-093a-7b526cbd2d90"
-version = "3.0.0"
+version = "4.0.0"
 authors = ["BPMinaker <bminaker@uwindsor.ca>"]
 
 [deps]
