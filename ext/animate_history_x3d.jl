@@ -26,17 +26,34 @@ function EoM.animate_history(
     dir = joinpath(dir_date, filename, "x3d")
     isdir(dir) || mkpath(dir)
 
-    l = 1:50:length(yout.t)  ## Reduce the number of points to animate
+    # Reduce the number of points to animate
+    l = range(1, length(yout.t), step = 16)
     tout = yout.t[l]
     pout = hcat(yout.y[l]...)
 
     n = length(system.bodys) - 1
 
+    # Get the position data from the animate sensors
     pout = pout[end - 6*n + 1:end, :]
 
     # Add static location to displacement
     for j in 1:n
-        pout[6*j.+(-5:-3), :] .+= system.bodys[j].location
+        pout[6*j.+(-5:-3), :] .+= system.bodys[j].location 
+        pout[6*j.+(-5:-3), :] += system.bodys[j].velocity .* tout'
+    end
+
+    # Add ground zero motion
+    pout = [pout; zeros(6, length(l))]
+
+    # Include ground
+    n = length(system.bodys)
+
+    # Get chassis motion in plane
+    offset = pout[1:2, :] 
+
+    # Hold chassis still, move the road
+    for j in 1:n
+        pout[6*j.+(-5:-4), :] -= offset
     end
 
     pout = item_locations(system, pout)'

@@ -8,6 +8,7 @@ using Dates
 include("animate_modes_x3d.jl")
 include("animate_history_x3d.jl")
 include("eom_draw_x3d.jl")
+include("draw_road.jl")
 
 include("item_locations.jl")
 include("x3d_animate.jl")

@@ -25,27 +25,23 @@ function x3d_animate(
     n = size(pout, 1)
 
     l_pout = copy(pout)
+
     s1 = ""
 
     for j in eachindex(syst.bodys)
         item = syst.bodys[j]
-        if item.name != "ground" ## If we have a body that's not ground, cause the ground doesn't move
+        trans = l_pout[:, 1:3] 
+        rots = hcat(l_pout[:, 4:6], zeros(n))
+        l_pout = l_pout[:,7:end]
 
-            trans = l_pout[:, 1:3] 
-            rots = hcat(l_pout[:, 4:6], zeros(n))
-            l_pout = l_pout[:,7:end]
+        temp1 = trans'
+        temp2 = rots'
 
-            temp1 = trans'
-            temp2 = rots'
-
-            for k in 1:n
-                temp2[4, k] = norm(temp2[1:3, k]) # need to check the rotations plot
-            end
-
-            s1 *= x3d_motion(tout, temp1, temp2, "$(j)_body", item.x3d) ## Add the x3d string for the motion indicated by the mode shape
-        else
-            s1 *= item.x3d ## Ground doesn't move
+        for k in 1:n
+            temp2[4, k] = norm(temp2[1:3, k]) # need to check the rotations plot
         end
+
+        s1 *= x3d_motion(tout, temp1, temp2, "$(j)_body", item.x3d) ## Add the x3d string for the motion indicated by the mode shape
     end
 
     for j in eachindex(syst.rigid_points)
@@ -141,7 +137,5 @@ function x3d_animate(
 
     s = s1 * s2 * s3 * s4
     x3d_save(s, file_name, tscale)
-end  ## Leave
+end
 
-#			str=['x3d=''' syst.bodys(j).x3d ''';']  ## and this body has an x3d description
-#			eval(str);

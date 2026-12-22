@@ -1,4 +1,4 @@
-function draw_road!(system::mbd_system, road_l::Function=zero, road_r::Function=zero, l::Number=100)
+function EoM.draw_road!(system::mbd_system, road_l::Function=zero, road_r::Function=zero, l::Number=100)
 
     dist = 0:l/1000:l
     n = length(dist)-1

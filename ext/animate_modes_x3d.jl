@@ -51,7 +51,7 @@ function EoM.animate_modes(
     x3d_body!(system)  ## Fill in the default graphics data
     x3d_connections!(system)  ## Fill in the connection data
 
-    tout = 0:5/200:5 ## n point interpolation
+    tout = 0:5/300:5 ## 300 points over 5 seconds is 60 Hz
 
     if length(scale) == num
         verbose && println("Using individual mode scaling...")
@@ -74,6 +74,9 @@ function EoM.animate_modes(
         for j in 1:length(system.bodys)-1  ## For each body
             pout[6*j-5:6*j-3, :] += system.bodys[j].location * ones(1, size(pout, 2))  ## Add the static location to the displacement
         end
+
+        # Add ground zero motion
+        pout = [pout; zeros(6, size(pout, 2))]
 
         pout = item_locations(system, pout)  ## Compute locations of the connecting items
         pout = pout'
