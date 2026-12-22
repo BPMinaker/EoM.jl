@@ -41,6 +41,7 @@ export my_round
 export animate_modes
 export animate_history
 export eom_draw
+export draw_road!
 
 export summarize
 export ltiplot
@@ -48,6 +49,7 @@ export ltiplot
 function animate_modes end
 function animate_history end
 function eom_draw end
+function draw_road! end
 
 function summarize end
 function ltiplot end

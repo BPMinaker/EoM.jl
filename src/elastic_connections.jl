@@ -51,6 +51,7 @@ function elastic_connections!(the_system::mbd_system, data::EoM.eom_data, verb::
         t = sum(num_fm.(the_system.flex_points))
         flex_point_stiff = zeros(t, t)
         flex_point_dmpng = zeros(t, t)
+        flex_point_glbl_dmpng = zeros(t, t)
         flex_point_inertia = zeros(t, t)
 
         idx = 1
@@ -58,6 +59,7 @@ function elastic_connections!(the_system::mbd_system, data::EoM.eom_data, verb::
             idxe = idx + num_fm(i) - 1
             flex_point_stiff[idx:idxe, idx:idxe] = i.s_mtx
             flex_point_dmpng[idx:idxe, idx:idxe] = i.d_mtx
+            flex_point_glbl_dmpng[idx:idxe, idx:idxe] = i.d_mtx * i.frame
             idx = idxe + 1
         end
 
@@ -93,16 +95,15 @@ function elastic_connections!(the_system::mbd_system, data::EoM.eom_data, verb::
 
         ## Convert damping row vector into diagonal matrix  -> a column for each elastic item
         dmpng = cat(diagm(0 => spring_dmpng), flex_point_dmpng, beam_damping, dims = (1, 2))
-        #zeros(1,3*the_system.ntriangle_3s) zeros(1,5*the_system.ntriangle_5s) ])
+        glbl_dmpng = cat(diagm(0 => spring_dmpng), flex_point_glbl_dmpng, beam_damping, dims = (1, 2))
 
         ## Compute the diagonal inertia values
-        inertia =
-            cat(diagm(0 => spring_inertia), flex_point_inertia, beam_inertia, dims = (1, 2))
-        #	zeros(1,3*the_system.ntriangle_3s) zeros(1,5*the_system.ntriangle_5s)]), ...
+        inertia = cat(diagm(0 => spring_inertia), flex_point_inertia, beam_inertia, dims = (1, 2))
 
         ## Use the deflection matrices to determine the stiffness matrix that results from the deflection of the elastic items -> Combines delfn_mtx (row for each elastic item, six columns for each body) with 'stiff' (row, column for each elastic constraint) to give proper stiffness matrix
         stiff_mtx = defln_mtx' * stiff * defln_mtx
         dmpng_mtx = defln_mtx' * dmpng * defln_mtx
+        glbl_dmpng_mtx = defln_mtx' * glbl_dmpng * defln_mtx
         inertia_mtx = defln_mtx' * inertia * defln_mtx
 
     else
@@ -110,6 +111,8 @@ function elastic_connections!(the_system::mbd_system, data::EoM.eom_data, verb::
 
         stiff_mtx = zeros(6 * (n - 1), 6 * (n - 1))
         dmpng_mtx = zeros(6 * (n - 1), 6 * (n - 1))
+        glbl_dmpng_mtx = zeros(6 * (n - 1), 6 * (n - 1))
+
         inertia_mtx = zeros(6 * (n - 1), 6 * (n - 1))
 
         slct_mtx = zeros(0, 0)
@@ -121,6 +124,7 @@ function elastic_connections!(the_system::mbd_system, data::EoM.eom_data, verb::
 
     data.stiffness = stiff_mtx
     data.damping = dmpng_mtx
+    data.global_damping = glbl_dmpng_mtx
     data.inertia = inertia_mtx
     data.deflection = defln_mtx
     data.selection = slct_mtx

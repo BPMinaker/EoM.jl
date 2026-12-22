@@ -2,6 +2,7 @@
     mass::Array{Float64,2} = zeros(0, 0) ## mass matrix from bodies
     inertia::Array{Float64,2} = zeros(0, 0) ## mass matrix from springs
     damping::Array{Float64,2} = zeros(0, 0) ## damping matrix from dampers
+    global_damping::Array{Float64,2} = zeros(0, 0) ## damping matrix from dampers
     stiffness::Array{Float64,2} = zeros(0, 0) ## stiffness matrix from springs
     tangent_stiffness::Array{Float64,2} = zeros(0, 0) ## stiffness matrix from internal loads
     load_stiffness::Array{Float64,2} = zeros(0, 0) ## stiffness matrix from external loads

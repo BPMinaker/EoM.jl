@@ -11,6 +11,7 @@ export flex_point
     location::Vector{Float64} = zeros(3)
     axis::Vector{Float64} = zeros(3)
     rolling_axis::Vector{Float64} = zeros(3)
+    frame::Int = 1  ## [ 0 - local, 1 - global]
     stiffness::Vector{Float64} = zeros(2)
     s_mtx::Array{Float64,2} = zeros(0, 0)
     damping::Vector{Float64} = zeros(2)

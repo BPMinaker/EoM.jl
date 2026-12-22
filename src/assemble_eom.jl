@@ -4,7 +4,7 @@ function assemble_eom!(data::eom_data, verb::Bool=false)
 
     mass_mtx = data.mass + data.inertia
     stiff_mtx = data.stiffness + data.tangent_stiffness + data.load_stiffness  ## Sum total system stiffness
-    damp_mtx = data.damping + data.momentum
+    damp_mtx = data.damping + data.momentum    
     #symmetric_stiffness=issymmetric(stiff_mtx,1.e-3);  ## Check symmetry of stiffness matrix, if 'stiff_mtx' is symmetric to the tolerance 1.e-3, return the dimension, otherwise return zero
 
     dim = size(data.constraint, 2)
@@ -19,7 +19,7 @@ function assemble_eom!(data::eom_data, verb::Bool=false)
 
     data.KC = [
         data.velocity -I zeros(dim, nin)
-        stiff_mtx damp_mtx -data.input
+        stiff_mtx - data.global_damping * data.velocity damp_mtx -data.input
         zeros(nin, 2 * dim) I
     ]
 
