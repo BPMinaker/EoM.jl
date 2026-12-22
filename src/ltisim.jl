@@ -4,8 +4,8 @@ function ltisim(result::analysis, u::Function, tspan::Tuple{Number,Number}, x0=z
         error("Input function must be a vector.")
     end
 
-    (; A, B, C, D), _, _, _ = c2d(result.ss_eqns, 0.001)
-    t = tspan[1]:0.001:tspan[2]
+    (; A, B, C, D), _, _, _ = c2d(result.ss_eqns, 1/960)
+    t = tspan[1]:1/960:tspan[2]
 
     nin = size(B, 2)
     nout = size(C, 1)
